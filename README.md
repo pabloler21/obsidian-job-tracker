@@ -34,6 +34,27 @@ Each command reads and writes structured Markdown files directly into an Obsidia
 
 ---
 
+## Repository structure
+
+```
+obsidian-job-tracker/
+├── commands/               # Original flat command files (legacy)
+│   ├── apply-job.md
+│   ├── interview.md
+│   └── track-job.md
+├── apply-job/
+│   └── SKILL.md            # apply-job with YAML frontmatter wrapper
+├── interview/
+│   └── SKILL.md            # interview with YAML frontmatter wrapper
+├── track-job/
+│   └── SKILL.md            # track-job with YAML frontmatter wrapper
+└── README.md
+```
+
+Each `SKILL.md` contains a YAML frontmatter block (`name` + `description`) followed by the full command content. This format is required by the Claude Code Superpowers skill loader, which uses the frontmatter to index and describe skills before loading them on demand.
+
+---
+
 ## Installation
 
 1. Clone the repository:
@@ -42,14 +63,14 @@ Each command reads and writes structured Markdown files directly into an Obsidia
    cd obsidian-job-tracker
    ```
 
-2. Copy the command files to your Claude Code skills directory:
+2. Copy the skill folders to your Claude Code skills directory:
    ```bash
-   cp commands/*.md ~/.claude/commands/
+   cp -r apply-job interview track-job ~/.claude/commands/
    ```
 
 3. Restart Claude Code. The three commands will be available immediately.
 
-> **Vault path:** The commands are currently hardcoded to `C:\Users\pablo\Desktop\obsidian_notes\Job Search\`. If your vault lives elsewhere, update the path in each `.md` file under `commands/`.
+> **Vault path:** The commands are currently hardcoded to `C:\Users\pablo\Desktop\obsidian_notes\Job Search\`. If your vault lives elsewhere, update the path in each `SKILL.md`.
 
 ---
 
@@ -168,6 +189,52 @@ All notes use YAML frontmatter, making them compatible with Obsidian's **Bases**
 ## How the CV analysis works
 
 `/track-job` reads `CV.md` from your vault root and compares it against the extracted job description. It estimates an overall match percentage and surfaces up to five high-priority skill gaps, each paired with a specific learning resource (docs page, course, or project type). The analysis is written directly into the application note so it's available every time you revisit it.
+
+---
+
+## SKILL.md format
+
+Each command is packaged as a `SKILL.md` file inside its own folder. The format looks like this:
+
+```markdown
+---
+name: track-job
+description: Use when you want to save a job posting to your Obsidian vault, including role details, company and contact notes, and an automatic CV gap analysis.
+---
+
+<full command content here>
+```
+
+The YAML frontmatter serves two purposes:
+- **`name`** — the slash command identifier (e.g. `/track-job`)
+- **`description`** — a one-sentence summary used by the skill loader to decide relevance before loading the full content
+
+The body after the frontmatter is the exact instruction set that Claude Code follows when the command is invoked.
+
+---
+
+## Changelog
+
+### SKILL.md wrappers added
+
+Each command in `commands/` was wrapped into its own folder with a `SKILL.md` file:
+
+| Folder | Frontmatter `name` | Frontmatter `description` |
+|---|---|---|
+| `apply-job/` | `apply-job` | Use when you want step-by-step guidance to fill out a job application form, with values drawn from your saved user profile and a tailored cover letter if needed. |
+| `interview/` | `interview` | Use when you have completed a job interview and want to log the details into the relevant application note in Obsidian. |
+| `track-job/` | `track-job` | Use when you want to save a job posting to your Obsidian vault, including role details, company and contact notes, and an automatic CV gap analysis. |
+
+**Step by step:**
+
+1. Read the content of each file in `commands/` (`apply-job.md`, `interview.md`, `track-job.md`).
+2. For each command, create a new folder at the project root with the same name as the file (without `.md`): `apply-job/`, `interview/`, `track-job/`.
+3. Inside each folder, create a `SKILL.md` file structured as:
+   - A YAML frontmatter block with `name` (the command name) and `description` (a one-sentence English description of when to use it).
+   - The full original content of the corresponding `commands/*.md` file, appended after the frontmatter.
+4. Stage the three new files: `git add apply-job/SKILL.md interview/SKILL.md track-job/SKILL.md`.
+5. Commit with a descriptive message.
+6. Push to `origin main`.
 
 ---
 
